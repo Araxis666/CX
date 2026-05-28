@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberX | Админ-панель</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="./images/favicon.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .admin-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .grid-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(255, 0, 51, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 51, 0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, -50px); }
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbPulse 6s ease-in-out infinite;
+        }
+
+        .orb-1 { width: 500px; height: 500px; background: rgba(255, 0, 51, 0.12); top: -150px; left: -150px; }
+        .orb-2 { width: 600px; height: 600px; background: rgba(255, 0, 51, 0.08); bottom: -200px; right: -200px; animation-delay: 2s; }
+        .orb-3 { width: 400px; height: 400px; background: rgba(255, 0, 51, 0.1); top: 40%; left: 60%; animation-delay: 4s; }
+
+        @keyframes orbPulse {
+            0%, 100% { opacity: 0.3; transform: scale(1) translate(0, 0); }
+            50% { opacity: 0.7; transform: scale(1.15) translate(20px, -20px); }
+        }
+
+        .admin-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 0, 51, 0.2);
+        }
+
+        .logo {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ff3355, #ff0033);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #ff3355, #ff0033);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border: 1.5px solid rgba(255, 0, 51, 0.5);
+        }
+
+        .admin-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .admin-role {
+            font-size: 0.65rem;
+            color: #ff0033;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .admin-btn {
+            background: rgba(255, 0, 51, 0.1);
+            border: 1px solid rgba(255, 0, 51, 0.3);
+            color: #ff0033;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-btn:hover {
+            background: #ff0033;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .admin-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+            gap: 25px;
+        }
+
+        .admin-sidebar {
+            width: 220px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 0, 51, 0.2);
+            border-radius: 16px;
+            padding: 20px 0;
+            backdrop-filter: blur(10px);
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #aaa;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            color: #fff;
+            background: rgba(255, 0, 51, 0.05);
+        }
+
+        .sidebar-item.active {
+            color: #ff0033;
+            background: rgba(255, 0, 51, 0.1);
+            border-left-color: #ff0033;
+        }
+
+        .admin-main {
+            flex: 1;
+        }
+
+        .admin-section {
+            display: none;
+            animation: sectionFadeIn 0.4s ease-out forwards;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        @keyframes sectionFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .section-desc {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .btn-add {
+            background: rgba(255, 0, 51, 0.1);
+            border: 1px solid #ff0033;
+            color: #ff0033;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover {
+            background: #ff0033;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 0, 51, 0.2);
+            border-radius: 16px;
+            overflow: hidden;
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .admin-table th {
+            padding: 15px;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #888;
+            border-bottom: 1px solid rgba(255, 0, 51, 0.2);
+        }
+
+        .admin-table td {
+            padding: 12px 15px;
+            font-size: 0.8rem;
+            color: #ccc;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .admin-table tr:hover td {
+            background: rgba(255, 0, 51, 0.03);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-edit {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid rgba(255, 170, 0, 0.3);
+            color: #ffaa00;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-edit:hover {
+            background: #ffaa00;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .action-delete {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff4444;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-delete:hover {
+            background: #ff4444;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .review-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .review-yes {
+            background: rgba(0, 255, 102, 0.15);
+            color: #00ff66;
+            border: 1px solid rgba(0, 255, 102, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .review-yes:hover {
+            background: rgba(0, 255, 102, 0.3);
+        }
+
+        .review-no {
+            background: rgba(255, 68, 68, 0.15);
+            color: #ff4444;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+        }
+
+        .config-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 0, 51, 0.25);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .config-card:hover {
+            transform: translateY(-10px);
+            border-color: #ff0033;
+            background: rgba(255, 0, 51, 0.08);
+            box-shadow: 0 20px 40px rgba(255, 0, 51, 0.2);
+        }
+
+        .config-image {
+            height: 200px;
+            background: rgba(255, 0, 51, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .config-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .config-card:hover .config-image img {
+            transform: scale(1.05);
+        }
+
+        .config-content {
+            padding: 20px;
+        }
+
+        .config-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .price-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff0033, #ff3355);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 10px 0;
+        }
+
+        .specs-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0 0 0;
+        }
+
+        .specs-list li {
+            font-size: 0.75rem;
+            color: #aaa;
+            line-height: 1.8;
+            margin-bottom: 4px;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .specs-list li i {
+            position: absolute;
+            left: 0;
+            top: 4px;
+            color: #ff0033;
+            width: 18px;
+            font-size: 0.8rem;
+        }
+
+        .peripheral-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .peripheral-card:hover {
+            border-color: #ff0033;
+            box-shadow: 0 10px 30px rgba(255, 0, 51, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .peripheral-image {
+            height: 190px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e, #0a0a0a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .peripheral-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .peripheral-card:hover .peripheral-image img {
+            transform: scale(1.05);
+        }
+
+        .peripheral-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 10px;
+            background: #ff0033;
+            color: #000;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 9px;
+            border-radius: 20px;
+            z-index: 2;
+        }
+
+        .peripheral-info {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .peripheral-info h3 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.85rem;
+            color: #fff;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .peripheral-desc {
+            color: #aaa;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .peripheral-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .peripheral-specs span {
+            display: inline-block;
+            color: #ccc;
+            font-size: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 0, 51, 0.25);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: #ff0033;
+            box-shadow: 0 10px 30px rgba(255, 0, 51, 0.1);
+        }
+
+        .game-image {
+            height: 200px;
+            background: rgba(255, 0, 51, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .game-card:hover .game-image img {
+            transform: scale(1.05);
+        }
+
+        .game-content {
+            padding: 18px;
+        }
+
+        .game-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .game-stats {
+            font-size: 0.75rem;
+            color: #888;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .game-stats i {
+            color: #ff0033;
+            width: 22px;
+            margin-right: 6px;
+        }
+
+        .game-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .game-tag {
+            background: rgba(255, 0, 51, 0.15);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #ff0033;
+        }
+
+        .promotion-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 0, 51, 0.25);
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .promotion-card:hover {
+            transform: translateY(-10px);
+            border-color: #ff0033;
+            background: rgba(255, 0, 51, 0.08);
+            box-shadow: 0 20px 40px rgba(255, 0, 51, 0.2);
+        }
+
+        .promotion-card h3 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .promotion-card p {
+            color: #ddd;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .promotion-condition {
+            color: #ff0033;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 0, 51, 0.3);
+            display: inline-block;
+        }
+
+        .promotion-glow {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 51, 0.15), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+
+        .promotion-card:hover .promotion-glow {
+            left: 100%;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 0, 51, 0.1);
+        }
+
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-modal.active {
+            display: flex;
+            animation: modalBackdropFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalBackdropFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-container {
+            background: linear-gradient(135deg, #0d0d0d, #050505);
+            border: 1px solid #ff0033;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(255, 0, 51, 0.2);
+            animation: modalScaleIn 0.3s ease-out;
+        }
+
+        @keyframes modalScaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-container h3 {
+            font-family: 'Syncopate', sans-serif;
+            color: #ff0033;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #aaa;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 0, 51, 0.25);
+            padding: 10px 12px;
+            color: #fff;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff0033;
+            box-shadow: 0 0 10px rgba(255, 0, 51, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .tag-item {
+            background: rgba(255, 0, 51, 0.15);
+            border: 1px solid rgba(255, 0, 51, 0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-item button {
+            background: none;
+            border: none;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .tag-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tag-input-group input {
+            flex: 1;
+        }
+
+        .add-tag-btn {
+            background: rgba(255, 0, 51, 0.1);
+            border: 1px solid #ff0033;
+            color: #ff0033;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-tag-btn:hover {
+            background: #ff0033;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: rgba(255, 0, 51, 0.1);
+            border: 1px solid #ff0033;
+            color: #ff0033;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #ff0033;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            border-color: #ff0033;
+            color: #ff0033;
+            transform: translateY(-2px);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            padding: 10px 25px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            border: none;
+        }
+
+        .modal-btn-confirm {
+            background: #ff0033;
+            color: #000;
+        }
+
+        .modal-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 51, 0.3);
+        }
+
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn-cancel:hover {
+            border-color: #ff0033;
+            color: #ff0033;
+            transform: translateY(-2px);
+        }
+
+        .user-row {
+            cursor: pointer;
+        }
+
+        .user-bookings-row {
+            background: rgba(255, 0, 51, 0.05);
+        }
+
+        .user-bookings-row .user-bookings-cell {
+            padding: 0 !important;
+            transition: all 0.3s ease;
+        }
+
+        .user-bookings-row.open .user-bookings-cell {
+            padding: 15px !important;
+        }
+
+        .user-bookings-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+
+        .user-bookings-row.open .user-bookings-content {
+            max-height: 1000px;
+        }
+
+        .user-booking-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 0, 51, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-booking-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .user-booking-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 0, 51, 0.2);
+        }
+
+        .review-detail-row {
+            background: rgba(0, 255, 102, 0.05);
+        }
+
+        .review-detail-row .review-content-cell {
+            padding: 0 !important;
+            transition: all 0.3s ease;
+        }
+
+        .review-detail-row.open .review-content-cell {
+            padding: 15px !important;
+        }
+
+        .review-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+
+        .review-detail-row.open .review-content {
+            max-height: 500px;
+        }
+
+        .review-stars-display {
+            color: #ff0033;
+            margin-bottom: 10px;
+        }
+
+        .review-text-display {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .admin-container { flex-direction: column; }
+            .admin-sidebar { width: 100%; position: static; display: flex; flex-wrap: wrap; gap: 5px; padding: 15px; }
+            .sidebar-item { flex: 1; justify-content: center; border-left: none; border-bottom: 2px solid transparent; }
+            .sidebar-item.active { border-left: none; border-bottom-color: #ff0033; }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header { flex-direction: column; gap: 10px; padding: 12px 20px; }
+            .items-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-bg">
+        <div class="grid-pattern"></div>
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <header class="admin-header">
+        <div class="logo">CYBER<span style="color:#ff0033;">X</span> ADMIN</div>
+        <div class="admin-info">
+            <div class="admin-avatar"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <div class="admin-name" id="adminName">ДЕМО-АДМИН</div>
+                <div class="admin-role">СУПЕР-АДМИН</div>
+            </div>
+        </div>
+        <div class="admin-actions">
+            <a href="index.html" class="admin-btn"><i class="fas fa-home"></i> ГЛАВНАЯ</a>
+            <button class="admin-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> НА ГЛАВНУЮ</button>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="sidebar-item active" data-section="bookings">БРОНИРОВАНИЯ</div>
+            <div class="sidebar-item" data-section="users">ПОЛЬЗОВАТЕЛИ</div>
+            <div class="sidebar-item" data-section="configs">КОНФИГУРАЦИИ</div>
+            <div class="sidebar-item" data-section="peripherals">ПЕРИФЕРИЯ</div>
+            <div class="sidebar-item" data-section="games">ИГРЫ</div>
+            <div class="sidebar-item" data-section="promotions">АКЦИИ</div>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-section active" id="section-bookings">
+                <div class="section-header">
+                    <div class="section-title">БРОНИРОВАНИЯ</div>
+                    <div class="section-desc">Управление всеми бронированиями</div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>ID</th><th>Пользователь</th><th>Станция</th><th>Дата</th><th>Часы</th><th>Сумма</th><th>Статус</th><th>Отзыв</th><th>Действия</th></tr>
+                        </thead>
+                        <tbody id="bookingsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-section" id="section-users">
+                <div class="section-header">
+                    <div class="section-title">ПОЛЬЗОВАТЕЛИ</div>
+                    <div class="section-desc">Управление пользователями системы</div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>ID</th><th>Имя</th><th>Email</th><th>Телефон</th><th>Роль</th><th>Действия</th></tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-section" id="section-configs">
+                <div class="section-header">
+                    <div class="section-title">КОНФИГУРАЦИИ ПК</div>
+                    <div class="section-desc">Управление конфигурациями</div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn-add" id="addConfigBtn"><i class="fas fa-plus"></i> ДОБАВИТЬ</button>
+                </div>
+                <div class="items-grid" id="configsGrid"></div>
+            </div>
+
+            <div class="admin-section" id="section-peripherals">
+                <div class="section-header">
+                    <div class="section-title">ПЕРИФЕРИЯ</div>
+                    <div class="section-desc">Управление периферией</div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn-add" id="addPeripheralBtn"><i class="fas fa-plus"></i> ДОБАВИТЬ</button>
+                </div>
+                <div class="items-grid" id="peripheralsGrid"></div>
+            </div>
+
+            <div class="admin-section" id="section-games">
+                <div class="section-header">
+                    <div class="section-title">ИГРЫ</div>
+                    <div class="section-desc">Управление каталогом игр</div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn-add" id="addGameBtn"><i class="fas fa-plus"></i> ДОБАВИТЬ</button>
+                </div>
+                <div class="items-grid" id="gamesGrid"></div>
+            </div>
+
+            <div class="admin-section" id="section-promotions">
+                <div class="section-header">
+                    <div class="section-title">АКЦИИ</div>
+                    <div class="section-desc">Управление акциями</div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn-add" id="addPromotionBtn"><i class="fas fa-plus"></i> ДОБАВИТЬ</button>
+                </div>
+                <div class="items-grid" id="promotionsGrid"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="custom-modal" id="confirmModal">
+        <div class="modal-container">
+            <h3>ПОДТВЕРЖДЕНИЕ</h3>
+            <p id="confirmMessage">Вы уверены?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-confirm" id="confirmYesBtn">ДА</button>
+                <button class="modal-btn modal-btn-cancel" id="confirmNoBtn">НЕТ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-modal" id="alertModal">
+        <div class="modal-container">
+            <h3>УВЕДОМЛЕНИЕ</h3>
+            <p id="alertMessage">Сообщение</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-confirm" id="alertOkBtn">ХОРОШО</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-modal" id="configModal">
+        <div class="modal-container">
+            <h3 id="configModalTitle">ДОБАВИТЬ КОНФИГУРАЦИЮ</h3>
+            <div class="form-group"><label>НАЗВАНИЕ</label><input type="text" id="configName" placeholder="STANDART"></div>
+            <div class="form-group"><label>ЦЕНА (₽/час)</label><input type="number" id="configPrice" placeholder="250"></div>
+            <div class="form-group"><label>ИЗОБРАЖЕНИЕ URL</label><input type="text" id="configImage" placeholder="./images/3.png"></div>
+            <div class="form-group"><label>ПРОЦЕССОР</label><input type="text" id="configCpu" placeholder="Intel Core i5-13400F"></div>
+            <div class="form-group"><label>ВИДЕОКАРТА</label><input type="text" id="configGpu" placeholder="NVIDIA RTX 4060 Ti"></div>
+            <div class="form-group"><label>ОЗУ</label><input type="text" id="configRam" placeholder="16GB DDR5"></div>
+            <div class="form-group"><label>SSD</label><input type="text" id="configSsd" placeholder="512GB NVMe"></div>
+            <div class="form-actions">
+                <button class="btn-primary" id="saveConfigBtn">СОХРАНИТЬ</button>
+                <button class="btn-secondary" id="closeConfigModalBtn">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-modal" id="peripheralModal">
+        <div class="modal-container">
+            <h3 id="peripheralModalTitle">ДОБАВИТЬ ПЕРИФЕРИЮ</h3>
+            <div class="form-group"><label>НАЗВАНИЕ</label><input type="text" id="peripheralName" placeholder="RAZER BLACKWIDOW V4 PRO"></div>
+            <div class="form-group"><label>ИЗОБРАЖЕНИЕ URL</label><input type="text" id="peripheralImage" placeholder="./images/q.png"></div>
+            <div class="form-group"><label>ОПИСАНИЕ</label><textarea id="peripheralDesc" rows="2" placeholder="Механическая клавиатура"></textarea></div>
+            <div class="form-group"><label>БЕЙДЖ</label><input type="text" id="peripheralBadge" placeholder="ПРЕМИУМ"></div>
+            <div class="form-group"><label>ТЕГИ</label>
+                <div id="peripheralTagsContainer" class="tags-container"></div>
+                <div class="tag-input-group">
+                    <input type="text" id="peripheralTagInput" placeholder="Новый тег">
+                    <button type="button" class="add-tag-btn" id="addPeripheralTagBtn">ДОБАВИТЬ</button>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn-primary" id="savePeripheralBtn">СОХРАНИТЬ</button>
+                <button class="btn-secondary" id="closePeripheralModalBtn">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-modal" id="gameModal">
+        <div class="modal-container">
+            <h3 id="gameModalTitle">ДОБАВИТЬ ИГРУ</h3>
+            <div class="form-group"><label>НАЗВАНИЕ</label><input type="text" id="gameName" placeholder="Cyberpunk 2077"></div>
+            <div class="form-group"><label>ИЗОБРАЖЕНИЕ URL</label><input type="text" id="gameImage" placeholder="./images/v.jpg"></div>
+            <div class="form-row">
+                <div class="form-group"><label>FPS</label><input type="text" id="gameFps" placeholder="ДО 144 FPS"></div>
+                <div class="form-group"><label>ОНЛАЙН</label><input type="text" id="gameOnline" placeholder="12 500+ игроков"></div>
+            </div>
+            <div class="form-group"><label>ТЕГИ</label>
+                <div id="gameTagsContainer" class="tags-container"></div>
+                <div class="tag-input-group">
+                    <input type="text" id="gameTagInput" placeholder="Новый тег">
+                    <button type="button" class="add-tag-btn" id="addGameTagBtn">ДОБАВИТЬ</button>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn-primary" id="saveGameBtn">СОХРАНИТЬ</button>
+                <button class="btn-secondary" id="closeGameModalBtn">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-modal" id="promotionModal">
+        <div class="modal-container">
+            <h3 id="promotionModalTitle">ДОБАВИТЬ АКЦИЮ</h3>
+            <div class="form-group"><label>ЗАГОЛОВОК</label><input type="text" id="promotionTitle" placeholder="СКИДКА НА VIP ЗОНУ"></div>
+            <div class="form-group"><label>ОПИСАНИЕ</label><textarea id="promotionDesc" rows="2" placeholder="Скидка 20% на первые 5 часов"></textarea></div>
+            <div class="form-group"><label>УСЛОВИЕ</label><input type="text" id="promotionCondition" placeholder="До 31.12.2026"></div>
+            <div class="form-actions">
+                <button class="btn-primary" id="savePromotionBtn">СОХРАНИТЬ</button>
+                <button class="btn-secondary" id="closePromotionModalBtn">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./scripts/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberX | Авторизация</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="./images/favicon.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .login-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, #1a0008, #000000);
+            overflow: hidden;
+        }
+        .grid-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background-image: linear-gradient(rgba(255,0,51,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,51,0.06) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0,0); }
+            100% { transform: translate(-60px,-60px); }
+        }
+        .login-container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-logo {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 3;
+        }
+        .logo-text {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: rgba(255,255,255,0.95);
+            text-shadow: 0 0 20px rgba(255,0,51,0.5);
+        }
+        .logo-text span { color: #ff0033; }
+        .auth-box {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(10,10,10,0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,0,51,0.4);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 0 50px rgba(255,0,51,0.15);
+            transition: transform 0.3s ease;
+        }
+        .auth-box:hover { transform: translateY(-5px); }
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50px;
+            padding: 5px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-family: 'Syncopate', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 50px;
+            text-align: center;
+        }
+        .auth-tab.active {
+            color: #ff0033;
+            background: rgba(255,0,51,0.15);
+            box-shadow: 0 0 20px rgba(255,0,51,0.2);
+        }
+        .auth-form { display: none; animation: formFadeIn 0.5s ease-out; }
+        .auth-form.active { display: block; }
+        @keyframes formFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-header { margin-bottom: 25px; text-align: center; }
+        .form-header h2 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .form-header p { color: #888; font-size: 12px; }
+        .input-group { margin-bottom: 20px; }
+        .input-label {
+            display: block;
+            color: #aaa;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-label i { color: #ff0033; width: 16px; }
+        .input-field-wrapper { position: relative; }
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #ff0033;
+            background: rgba(255,0,51,0.05);
+            box-shadow: 0 0 20px rgba(255,0,51,0.1);
+        }
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .password-toggle:hover { color: #ff0033; }
+        .auth-button {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255,0,51,0.1);
+            border: 1px solid #ff0033;
+            color: #ff0033;
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .auth-button:hover {
+            background: #ff0033;
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255,0,51,0.3);
+        }
+        .auth-button:disabled { opacity: 0.7; cursor: not-allowed; }
+        .quick-auth { margin-top: 25px; text-align: center; }
+        .quick-auth-label {
+            color: #666;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .quick-auth-buttons { display: flex; gap: 15px; justify-content: center; }
+        .quick-auth-btn {
+            flex: 1;
+            padding: 12px 5px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #aaa;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            border-radius: 12px;
+        }
+        .quick-auth-btn:hover {
+            border-color: #ff0033;
+            color: #ff0033;
+            transform: translateY(-2px);
+        }
+        .quick-auth-btn i { font-size: 16px; }
+        .status-panel {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+            display: none;
+            border-radius: 12px;
+        }
+        .status-panel.active { display: block; animation: fadeIn 0.5s ease-out; }
+        .status-message {
+            color: #ff0033;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .status-message.error { color: #ff4444; }
+        .status-message.success { color: #00ff66; }
+        .back-to-home {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 3;
+        }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+        .back-btn:hover {
+            color: #ff0033;
+            border-color: rgba(255,0,51,0.3);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        @media (max-width: 768px) {
+            .auth-box { padding: 30px 20px; margin-top: 80px; }
+            .auth-tabs { flex-direction: column; border-radius: 12px; gap: 5px; }
+            .quick-auth-buttons { flex-direction: column; }
+            .quick-auth-btn { width: 100%; }
+            .back-to-home { top: 20px; left: 20px; }
+            .login-logo { top: 70px; }
+            .logo-text { font-size: 24px; }
+        }
+        @media (max-width: 480px) {
+            .auth-box { padding: 20px 15px; }
+            .input-field { padding: 12px; }
+            .auth-button { padding: 12px; }
+            .logo-text { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-bg"><div class="grid-pattern"></div></div>
+    <div class="back-to-home"><a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> НА ГЛАВНУЮ</a></div>
+    <div class="login-logo"><div class="logo-text">CYBER<span>X</span></div></div>
+    <div class="login-container">
+        <div class="auth-box" id="authBox">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-form="login">ВХОД</button>
+                <button class="auth-tab" data-form="register">РЕГИСТРАЦИЯ</button>
+            </div>
+            <form class="auth-form active" id="login-form">
+                <div class="form-header"><h2>ДОСТУП К СИСТЕМЕ</h2><p>Войдите в свою учетную запись</p></div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-user"></i> ЛОГИН</label>
+                    <div class="input-field-wrapper">
+                        <input type="text" class="input-field" id="login-username" placeholder="Введите логин" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-key"></i> ПАРОЛЬ</label>
+                    <div class="input-field-wrapper">
+                        <input type="password" class="input-field" id="login-password" placeholder="Введите пароль" required>
+                        <button type="button" class="password-toggle" data-target="login-password"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="auth-button" id="login-btn"><i class="fas fa-sign-in-alt"></i> ВОЙТИ</button>
+                <div class="quick-auth">
+                    <span class="quick-auth-label">БЫСТРЫЙ ДОСТУП:</span>
+                    <div class="quick-auth-buttons">
+                        <button type="button" class="quick-auth-btn" data-role="user"><i class="fas fa-user"></i> ПОЛЬЗОВАТЕЛЬ</button>
+                        <button type="button" class="quick-auth-btn" data-role="admin"><i class="fas fa-shield-alt"></i> АДМИН</button>
+                    </div>
+                </div>
+            </form>
+            <form class="auth-form" id="register-form">
+                <div class="form-header"><h2>РЕГИСТРАЦИЯ</h2><p>Создайте новую учетную запись</p></div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-user"></i> ИМЯ ПОЛЬЗОВАТЕЛЯ</label>
+                    <div class="input-field-wrapper">
+                        <input type="text" class="input-field" id="register-username" placeholder="Придумайте логин" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-envelope"></i> EMAIL</label>
+                    <div class="input-field-wrapper">
+                        <input type="email" class="input-field" id="register-email" placeholder="Ваш email" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-key"></i> ПАРОЛЬ</label>
+                    <div class="input-field-wrapper">
+                        <input type="password" class="input-field" id="register-password" placeholder="Не менее 6 символов" required minlength="6">
+                        <button type="button" class="password-toggle" data-target="register-password"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-key"></i> ПОВТОРИТЕ ПАРОЛЬ</label>
+                    <div class="input-field-wrapper">
+                        <input type="password" class="input-field" id="register-confirm" placeholder="Повторите пароль" required minlength="6">
+                        <button type="button" class="password-toggle" data-target="register-confirm"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label"><i class="fas fa-phone"></i> ТЕЛЕФОН</label>
+                    <div class="input-field-wrapper">
+                        <input type="tel" class="input-field" id="register-phone" placeholder="+7 (999) 999-99-99">
+                    </div>
+                </div>
+                <button type="submit" class="auth-button" id="register-btn"><i class="fas fa-user-plus"></i> ЗАРЕГИСТРИРОВАТЬСЯ</button>
+            </form>
+            <div class="status-panel" id="status-panel">
+                <div class="status-message" id="status-message"></div>
+            </div>
+        </div>
+    </div>
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const authTabs = document.querySelectorAll('.auth-tab');
+            const statusPanel = document.getElementById('status-panel');
+            const statusMessage = document.getElementById('status-message');
+            const quickAuthBtns = document.querySelectorAll('.quick-auth-btn');
+            
+            function showStatus(message, type = 'success') {
+                statusMessage.textContent = message;
+                statusMessage.className = `status-message ${type}`;
+                statusPanel.classList.add('active');
+                setTimeout(() => statusPanel.classList.remove('active'), 3000);
+            }
+            
+            function shakeForm() {
+                const authBox = document.getElementById('authBox');
+                authBox.style.animation = 'shake 0.3s ease';
+                setTimeout(() => authBox.style.animation = '', 300);
+            }
+            
+            authTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const formId = tab.dataset.form;
+                    authTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    loginForm.classList.remove('active');
+                    registerForm.classList.remove('active');
+                    document.getElementById(`${formId}-form`).classList.add('active');
+                    statusPanel.classList.remove('active');
+                });
+            });
+            
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value;
+                
+                if (!username || !password) {
+                    showStatus('Заполните все поля', 'error');
+                    shakeForm();
+                    return;
+                }
+                
+                const loginBtn = document.getElementById('login-btn');
+                const originalText = loginBtn.innerHTML;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ВХОД...';
+                loginBtn.disabled = true;
+                
+                try {
+                    const data = await window.cyberxAPI.login(username, password);
+                    showStatus(`Добро пожаловать, ${username}!`, 'success');
+                    setTimeout(() => {
+                        if (data.user.role === 'admin') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            window.location.href = 'user.html';
+                        }
+                    }, 1000);
+                } catch (error) {
+                    showStatus(error.message, 'error');
+                    shakeForm();
+                } finally {
+                    loginBtn.innerHTML = originalText;
+                    loginBtn.disabled = false;
+                }
+            });
+            
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('register-username').value.trim();
+                const email = document.getElementById('register-email').value.trim();
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('register-confirm').value;
+                const phone = document.getElementById('register-phone').value.trim();
+                
+                if (!username || !email || !password || !confirmPassword) {
+                    showStatus('Заполните все поля', 'error');
+                    shakeForm();
+                    return;
+                }
+                if (password.length < 6) {
+                    showStatus('Пароль должен содержать минимум 6 символов', 'error');
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    showStatus('Пароли не совпадают', 'error');
+                    return;
+                }
+                
+                const registerBtn = document.getElementById('register-btn');
+                const originalText = registerBtn.innerHTML;
+                registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> РЕГИСТРАЦИЯ...';
+                registerBtn.disabled = true;
+                
+                try {
+                    await window.cyberxAPI.register(username, password, email, phone);
+                    showStatus(`Учетная запись ${username} создана!`, 'success');
+                    setTimeout(() => {
+                        document.querySelector('.auth-tab[data-form="login"]').click();
+                        document.getElementById('login-username').value = username;
+                        document.getElementById('login-password').value = password;
+                    }, 1500);
+                } catch (error) {
+                    showStatus(error.message, 'error');
+                } finally {
+                    registerBtn.innerHTML = originalText;
+                    registerBtn.disabled = false;
+                }
+            });
+            
+            quickAuthBtns.forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const role = btn.dataset.role;
+                    let username, password;
+                    if (role === 'user') {
+                        username = 'user_001';
+                        password = 'password123';
+                    } else {
+                        username = 'admin';
+                        password = 'admin123';
+                    }
+                    document.getElementById('login-username').value = username;
+                    document.getElementById('login-password').value = password;
+                    loginForm.dispatchEvent(new Event('submit'));
+                });
+            });
+            
+            document.querySelectorAll('.password-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.dataset.target;
+                    const input = document.getElementById(targetId);
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        btn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                    } else {
+                        input.type = 'password';
+                        btn.innerHTML = '<i class="fas fa-eye"></i>';
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.input-field').forEach(input => {
+                input.addEventListener('focus', () => input.closest('.input-group').classList.add('focused'));
+                input.addEventListener('blur', () => input.closest('.input-group').classList.remove('focused'));
+            });
+        });
+    </script>
+</body>
+</html>
